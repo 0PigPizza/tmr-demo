@@ -1,0 +1,110 @@
+[
+ {
+  "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Top.v",
+  "InstLine" : 6,
+  "InstName" : "Top",
+  "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Top.v",
+  "ModuleLine" : 6,
+  "ModuleName" : "Top",
+  "SubInsts" : [
+   {
+    "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Top.v",
+    "InstLine" : 36,
+    "InstName" : "soc",
+    "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/SoC.v",
+    "ModuleLine" : 6,
+    "ModuleName" : "SoC",
+    "SubInsts" : [
+     {
+      "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/SoC.v",
+      "InstLine" : 34,
+      "InstName" : "cpu_lane[0].cpu",
+      "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+      "ModuleLine" : 5,
+      "ModuleName" : "Core",
+      "SubInsts" : [
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+        "InstLine" : 135,
+        "InstName" : "regs",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Registers.v",
+        "ModuleLine" : 4,
+        "ModuleName" : "Registers"
+       }
+      ]
+     },
+     {
+      "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/SoC.v",
+      "InstLine" : 34,
+      "InstName" : "cpu_lane[1].cpu",
+      "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+      "ModuleLine" : 5,
+      "ModuleName" : "Core",
+      "SubInsts" : [
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+        "InstLine" : 135,
+        "InstName" : "regs",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Registers.v",
+        "ModuleLine" : 4,
+        "ModuleName" : "Registers"
+       }
+      ]
+     },
+     {
+      "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/SoC.v",
+      "InstLine" : 34,
+      "InstName" : "cpu_lane[2].cpu",
+      "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+      "ModuleLine" : 5,
+      "ModuleName" : "Core",
+      "SubInsts" : [
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Core.v",
+        "InstLine" : 135,
+        "InstName" : "regs",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/Registers.v",
+        "ModuleLine" : 4,
+        "ModuleName" : "Registers"
+       }
+      ]
+     },
+     {
+      "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/SoC.v",
+      "InstLine" : 79,
+      "InstName" : "ramio",
+      "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/RAMIO.v",
+      "ModuleLine" : 8,
+      "ModuleName" : "RAMIO",
+      "SubInsts" : [
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/RAMIO.v",
+        "InstLine" : 207,
+        "InstName" : "ram",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/RAM.v",
+        "ModuleLine" : 10,
+        "ModuleName" : "RAM"
+       },
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/RAMIO.v",
+        "InstLine" : 220,
+        "InstName" : "uarttx",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/UartTx.v",
+        "ModuleLine" : 4,
+        "ModuleName" : "UartTx"
+       },
+       {
+        "InstFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/RAMIO.v",
+        "InstLine" : 232,
+        "InstName" : "uartrx",
+        "ModuleFile" : "/home/pig/fpga/tang-nano-20k--riscv/src/UartRx.v",
+        "ModuleLine" : 4,
+        "ModuleName" : "UartRx"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]
