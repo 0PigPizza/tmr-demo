@@ -1,94 +1,65 @@
 `default_nettype none
-//`define DBG
-
+// UART input is asynchronous. Synchronize it, validate the start/stop bits,
+// and expose a stable complete byte rather than the shifting receive register.
 module UartRx #(
-    parameter CLK_FREQ  = 66_000_000,
-    parameter BAUD_RATE = 9600
+    parameter CLK_FREQ=66_000_000,
+    parameter BAUD_RATE=9600
 ) (
-    input wire rst,
-    input wire clk,
-    input wire rx,
-    input wire go,
+    input wire rst,clk,rx,go,
     output reg [7:0] data,
-    output reg dr  // enabled when data is ready
+    output reg dr
 );
-
-  localparam BIT_TIME = CLK_FREQ / BAUD_RATE;
-
-  localparam STATE_IDLE = 0;
-  localparam STATE_START_BIT = 1;
-  localparam STATE_DATA_BITS = 2;
-  localparam STATE_STOP_BIT = 3;
-  localparam STATE_WAIT_GO_LOW = 4;
-
-  reg [$clog2(5)-1:0] state;
-  reg [$clog2(9)-1:0] bit_count;
-  reg [(BIT_TIME == 1 ? 1 : $clog2(BIT_TIME))-1:0] bit_counter;
-
-  always @(posedge clk) begin
-    if (rst) begin
-      state <= STATE_IDLE;
-      data <= 0;
-      bit_count <= 0;
-      bit_counter <= 0;
-      dr <= 0;
-    end else begin
-      case (state)
-        STATE_IDLE: begin
-          if (!rx && go) begin  // does the cpu wait for data and start bit has started?
-            bit_count <= 0;
-            if (BIT_TIME == 1) begin
-              // the start bit has been read, jump to data
-              bit_counter <= BIT_TIME - 1; // -1 because one of the ticks has been read before switching state
-              state <= STATE_DATA_BITS;
-            end else begin
-              // get sample from half of the cycle
-              bit_counter <= BIT_TIME / 2 - 1; // -1 because one of the ticks has been read before switching state
-              state <= STATE_START_BIT;
-            end
-          end
-        end
-        STATE_START_BIT: begin
-          if (bit_counter == 0) begin  // no check if rx==0 because there is no error recovery
-            bit_counter <= BIT_TIME - 1; // -1 because one of the ticks has been read before switching state
-            state <= STATE_DATA_BITS;
-          end else begin
-            bit_counter <= bit_counter - 1;
-          end
-        end
-        STATE_DATA_BITS: begin
-          if (bit_counter == 0) begin
-            data[bit_count] <= rx;
-            bit_counter <= BIT_TIME - 1; // -1 because one of the ticks has been read before switching state
-            bit_count <= bit_count + 1;
-            if (bit_count == 7) begin  // 7, not 8, because of NBA of bit_count 
-              bit_count <= 0;
-              state <= STATE_STOP_BIT;
-            end
-          end else begin
-            bit_counter <= bit_counter - 1;
-          end
-        end
-        STATE_STOP_BIT: begin
-          if (bit_counter == 0) begin  // no check if rx==1 because there is no error recovery
-            dr <= 1;
-            state <= STATE_WAIT_GO_LOW;
-          end else begin
-            bit_counter <= bit_counter - 1;
-          end
-        end
-        STATE_WAIT_GO_LOW: begin
-          if (!go) begin
-            data <= 0;
-            dr <= 0;
-            state <= STATE_IDLE;
-          end
-        end
-      endcase
+    localparam integer BIT_TIME=CLK_FREQ/BAUD_RATE;
+    localparam integer CW=BIT_TIME<2 ? 1 : $clog2(BIT_TIME);
+    localparam [2:0] IDLE=0,START=1,BITS=2,STOP=3,ACK=4;
+    (* async_reg="true" *) reg rx_meta,rx_sync;
+    reg [2:0] state,bit_index;
+    reg [CW-1:0] remaining;
+    reg [7:0] shift;
+    always @(posedge clk) begin
+        if(rst) begin rx_meta<=1; rx_sync<=1; end
+        else begin rx_meta<=rx; rx_sync<=rx_meta; end
     end
-  end
-
+    always @(posedge clk) begin
+        if(rst) begin
+            state<=IDLE; bit_index<=0; remaining<=0;
+            shift<=0; data<=0; dr<=0;
+        end else begin
+            case(state)
+                IDLE: begin
+                    dr<=0;
+                    if(go && !rx_sync) begin
+                        bit_index<=0;
+                        if(BIT_TIME==1) begin remaining<=0; state<=BITS; end
+                        else begin remaining<=BIT_TIME/2-1; state<=START; end
+                    end
+                end
+                START: begin
+                    if(remaining!=0) remaining<=remaining-1'b1;
+                    else if(rx_sync) state<=IDLE; // Reject a false start.
+                    else begin remaining<=BIT_TIME-1; state<=BITS; end
+                end
+                BITS: begin
+                    if(remaining!=0) remaining<=remaining-1'b1;
+                    else begin
+                        shift[bit_index]<=rx_sync;
+                        remaining<=BIT_TIME-1;
+                        if(bit_index==7) state<=STOP;
+                        else bit_index<=bit_index+1'b1;
+                    end
+                end
+                STOP: begin
+                    if(remaining!=0) remaining<=remaining-1'b1;
+                    else if(rx_sync) begin
+                        data<=shift; dr<=1; state<=ACK;
+                    end else state<=IDLE; // Framing error: no partial byte.
+                end
+                ACK: begin
+                    if(!go) begin dr<=0; state<=IDLE; end
+                end
+                default: begin state<=IDLE; dr<=0; end
+            endcase
+        end
+    end
 endmodule
-
-`undef DBG
 `default_nettype wire

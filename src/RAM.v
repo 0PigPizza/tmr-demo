@@ -9,7 +9,11 @@
 
 module RAM #(
     parameter ADDR_WIDTH = 12,  // 2**12 = RAM depth
-    parameter DATA_FILE  = ""
+    parameter DATA_FILE  = "",
+    localparam COL_WIDTH = 8,
+    localparam NUM_COL = 4,
+    localparam DATA_WIDTH = NUM_COL * COL_WIDTH,
+    localparam INSTR_WIDTH = 32
 ) (
     input wire clk,
     input wire [NUM_COL-1:0] weA,
@@ -21,10 +25,6 @@ module RAM #(
 );
 
   localparam ADDR_DEPTH = 2 ** ADDR_WIDTH;
-  localparam COL_WIDTH = 8;  // byte
-  localparam NUM_COL = 4;  // 4 x 8 = 32 B
-  localparam DATA_WIDTH = NUM_COL * COL_WIDTH;  // data width in bits
-  localparam INSTR_WIDTH = 32;
 
   reg [INSTR_WIDTH-1:0] instr[ADDR_DEPTH-1:0] /* synthesis syn_romstyle="block_rom" */;
   // Force the intended pROM inference; this is not a preservation attribute.

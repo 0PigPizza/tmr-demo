@@ -5,3 +5,7 @@
 /.gitignore.save
 /os/*.bin
 /os/*.lst
+/build/
+/logs/
+/site/logs/
+**/__pycache__/

@@ -117,7 +117,7 @@ module RAMIO #(
     // create the 'doutA' based on the 'addrA' in previous cycle (one cycle delay for data ready)
     if (addrA_prev == ADDR_UART_OUT && reA_prev == 3'b001) begin
       // read unsigned byte from uart_tx
-      doutA = {{24{1'b0}}, uarttx_data};
+      doutA = {31'b0, (uarttx_go | uarttx_bsy)};
     end else if (addrA_prev == ADDR_UART_IN && reA_prev == 3'b001) begin
       // read unsigned byte from uart_rx
       doutA = {{24{1'b0}}, uartrx_data_read};
@@ -162,6 +162,8 @@ module RAMIO #(
 
   always @(posedge clk) begin
     if (rst) begin
+      reA_prev <= 0;
+      addrA_prev <= 0;
       led <= 6'b11_1111;  // turn off all leds
       uarttx_data <= 0;
       uarttx_go <= 0;

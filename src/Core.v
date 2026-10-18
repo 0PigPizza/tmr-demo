@@ -49,7 +49,7 @@ module Core (
     rs1_dat = 0;
     rs2_dat = 0;
     pc_nxt = pc + 4;
-    if (!is_bubble) begin
+    if (!is_bubble && !rst) begin
       // Forward a load result because RAMIO returns data one cycle later.
       rs1_dat = regs_we3 && rs1 == ld_rd ? ram_dout : regs_rd1;
       rs2_dat = regs_we3 && rs2 == ld_rd ? ram_dout : regs_rd2;
@@ -123,6 +123,8 @@ module Core (
       pc <= 0;
       pc_ir <= 0;
       is_bubble <= 0;
+      regs_we3 <= 0;
+      ld_rd <= 0;
     end else begin
       regs_we3 <= is_ld;
       ld_rd <= rd;

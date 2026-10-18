@@ -4,7 +4,8 @@
 `include "Configuration.v"
 
 module Top #(
-    parameter integer CORE_COUNT = `CPU_CORE_COUNT
+    parameter integer CORE_COUNT = `CPU_CORE_COUNT,
+    parameter integer BAUD_RATE = `UART_BAUD_RATE
 ) (
     input wire sys_clk,  // 27 MHz
     input wire sys_rst,
@@ -14,27 +15,29 @@ module Top #(
     input wire btn1
 );
 
-  // Generate a deterministic reset immediately after configuration.  This
-  // lets the shared system boot without a button press; all lockstep cores
-  // receive this one common active-high reset.
-  // Gowin's configuration GSR initializes registers to zero. Count upward
-  // from that hardware-defined state, then release reset after 128 clocks.
-  reg [7:0] startup_reset_count;
-  always @(posedge sys_clk) begin
-    if (!startup_reset_count[7]) begin
+  wire clk;
+  wire pll_locked;
+  Clock27 clock_source(.clkin(sys_clk),.clkout(clk),.locked(pll_locked));
+  // Assert reset on PLL unlock; release only after 128 stable system clocks.
+  // A fresh lock sequence also resets warm SRAM configuration reliably.
+  reg [7:0] startup_reset_count = 0;
+  always @(posedge clk or negedge pll_locked) begin
+    if (!pll_locked) startup_reset_count <= 0;
+    else if (sys_rst) startup_reset_count <= 0;
+    else if (!startup_reset_count[7]) begin
       startup_reset_count <= startup_reset_count + 1'b1;
     end
   end
-  wire rst = !startup_reset_count[7];
+  wire rst = !pll_locked || !startup_reset_count[7];
 
   SoC #(
-      .CLK_FREQ(27_000_000),
+      .CLK_FREQ(`SYSTEM_CLOCK_FREQ),
       .RAM_FILE(`RAM_FILE),
       .RAM_ADDR_WIDTH(`RAM_ADDR_WIDTH),
-      .BAUD_RATE(`UART_BAUD_RATE),
+      .BAUD_RATE(BAUD_RATE),
       .CORE_COUNT(CORE_COUNT)
   ) soc (
-      .clk(sys_clk),
+      .clk(clk),
       .rst(rst),
       .led(led),
       .uart_rx(uart_rx),
