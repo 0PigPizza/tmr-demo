@@ -1,0 +1,4 @@
+#!/bin/sh
+# Disabled pending investigation: the servo moved continuously in the test.
+printf '%s\n' 'Servo test disabled pending diagnosis of continuous movement.' >&2
+exit 1
